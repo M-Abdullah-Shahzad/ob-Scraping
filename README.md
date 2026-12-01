@@ -1,75 +1,96 @@
-﻿# Job Scraping and Analysis Pipeline
+# Job Scraping and Analysis Pipeline
 
-End-to-end hybrid scraping for job posts across multiple sources, data extraction, cleaning, and insights.
+![Python](https://img.shields.io/badge/Python-3.x-blue?logo=python) ![Selenium](https://img.shields.io/badge/Browser-Selenium-43B02A) ![Scrapy](https://img.shields.io/badge/Crawler-Scrapy-60A839)
 
-## ✅ What this repo includes
-- **Selenium** script in /selenium/selenium_scrape.py to collect job URLs from multiple boards.
-- **Scrapy** spider in /scrapy_project/scrapy_project/spiders/job_spider.py to parse job details and extract skills.
-- **Data cleaning and analysis** scripts in /analysis to produce cleaned CSV and insights text.
-- **Datasets** in /data/raw and /data/final.
+An end-to-end hybrid pipeline for collecting public job-posting URLs, extracting job details, cleaning records and generating descriptive hiring-market insights.
 
-## 📁 Folder Structure
-- /selenium: Selenium automation for dynamic sites and infinite scroll.
-- /scrapy_project: Scrapy crawler and settings.
-- /data/raw: collected source links (job_links.csv).
-- /data/final: final extracted jobs (jobs.csv) and optionally cleaned output.
-- /analysis: report generation scripts and insights.
-- /docs: documentation and reports.
+## Pipeline components
+- **Selenium:** discovers job URLs on supported dynamic job-board pages.
+- **Scrapy:** visits collected URLs and extracts job metadata and skills.
+- **Analysis scripts:** clean extracted data and generate summary insights.
+- **Data folders:** raw URL inputs and final extracted job records.
 
-## 🧭 Execution Flow (one command set)
-`ash
+## Architecture
+
+```mermaid
+flowchart TD
+ A[Job board pages] --> B[Selenium URL discovery]
+ B --> C[data/raw/job_links.csv]
+ C --> D[Scrapy job spider]
+ D --> E[data/final/jobs.csv]
+ E --> F[Data cleaning]
+ F --> G[Clean job dataset]
+ G --> H[Analysis scripts]
+ H --> I[Skills, cities, companies and role insights]
+```
+
+## Extracted fields
+The documented spider targets job title, company, location, department, employment type, posted date, description, skills, experience level and salary when available.
+
+## Requirements
+Python and dependencies in `requirements.txt`; a compatible browser and WebDriver for Selenium. Check the Scrapy project settings before running crawls.
+
+## Installation
+
+```bash
+git clone https://github.com/M-Abdullah-Shahzad/ob-Scraping.git
+cd ob-Scraping
+python -m venv .venv
+```
+
+Activate:
+
+```powershell
+# Windows
+.\.venv\Scripts\Activate.ps1
+```
+
+```bash
+# macOS/Linux
+source .venv/bin/activate
+```
+
+Install:
+
+```bash
 pip install -r requirements.txt
+```
+
+## Run pipeline
+
+Run from the repository root:
+
+```bash
 python selenium/selenium_scrape.py
 cd scrapy_project
 python -m scrapy crawl job_spider -o ../data/final/jobs.csv
 cd ..
 python analysis/clean_jobs.py
 python analysis/analyze_jobs.py
-`
+```
 
-## ⚙️ Details by Step
-1. **Selenium link collection**
-   - Sources: Greenhouse (Stripe, Airbnb, Square), Lever (Netflix), Ashby pages.
-   - Scroll and load-more logic to collect hundreds of unique links.
-   - Output: /data/raw/job_links.csv.
-2. **Scrapy extraction**
-   - Reads job_links.csv and requests each URL.
-   - Extracts job_title, company_name, location, department, employment_type, posted_date, job_description, required_skills, experience_level, salary.
-   - Skills extracted via keyword matching and fallback parsing.
-   - Output: /data/final/jobs.csv.
-3. **Data cleaning**
-   - nalysis/clean_jobs.py normalizes text and writes cleaned CSV.
-4. **Insights report**
-   - nalysis/analyze_jobs.py computes top skills, top cities, top hiring company, and role type distribution.
+Check the actual paths and spider settings in the repository before running against a new source.
 
-## 🧠 Ethical Assumptions
-- Use polite delays (DOWNLOAD_DELAY / Selenium sleeps).
-- Use realistic browser headers.
-- Respect website terms and only scrape permitted public pages.
-- Do not overload servers with high concurrency.
+## Validation and test cases
 
-## 🧾 Git Professional Workflow (strict: no direct commits to main)
-`ash
-git checkout -b feature/complete-pipeline
-# implement changes
-git add .
-git commit -m "feat: complete multi-source job pipeline"
-git push -u origin feature/complete-pipeline
-# open PR from feature/complete-pipeline into develop
-# after review and merge:
-git checkout develop
-git pull origin develop
-git checkout main
-git merge develop
-git tag -a v1.0 -m "Release v1.0"
-git push origin main --tags
-`
+No single automated test command is documented in the current README. Recommended checks:
 
-## 📌 Quick validation commands
-`ash
-python selenium/selenium_scrape.py
-cd scrapy_project
-python -m scrapy crawl job_spider -o ../data/final/jobs.csv
-python analysis/analyze_jobs.py
-`
+| Test | Expected result |
+|---|---|
+| Selenium discovery | Public job URLs are written to raw CSV |
+| URL deduplication | Duplicate links are removed or handled |
+| Spider extraction | Job records contain available target fields |
+| Missing fields | Missing salary/date fields do not crash extraction |
+| Cleaning | Output text and columns are normalized |
+| Analysis | Summary outputs are generated from cleaned data |
 
+These are validation scenarios, not executed test results.
+
+## Responsible use
+Scrape only public pages where permitted. Respect site terms, robots guidance and rate limits. Use reasonable delays and avoid collecting personal or restricted information. Job-board layouts and access rules can change.
+
+## Git workflow
+The repository documents feature branches and pull requests rather than direct commits to the main branch. Use the branch conventions already established in the project.
+
+## License
+No license is declared.
